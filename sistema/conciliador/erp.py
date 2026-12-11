@@ -31,10 +31,16 @@ def _principal_remota():
     return best[1] if best else None
 
 
+def _principais():
+    """Janelas principais com empresa no título. A tela de login de outra instância
+    ("Minerion SGA - Identifique-se") não é empresa e fica de fora."""
+    return [(t, w) for t, w in tela.janelas() if t.startswith("Minerion SGA - ") and "Identifique-se" not in t]
+
+
 def principal():
     """Janela principal do Minerion (local ou remota)."""
-    _, w = tela.achar("Minerion SGA - ")
-    return w or _principal_remota()
+    p = _principais()
+    return p[0][1] if p else _principal_remota()
 
 
 def _titulo_remoto(w):
@@ -53,7 +59,7 @@ def _titulo_remoto(w):
 
 
 def verificar_empresa(emp):
-    principais = [(t, w) for t, w in tela.janelas() if t.startswith("Minerion SGA - ")]
+    principais = _principais()
     if not principais:
         w = _principal_remota()
         if not w:
